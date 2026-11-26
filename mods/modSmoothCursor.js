@@ -8,7 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Mod} from './mod.js';
 
 class Spring {
-    constructor(damping = 38, stiffness = 420, mass = 1, initial = 0) {
+    constructor(damping = 36, stiffness = 750, mass = 1, initial = 0) {
         this.damping = damping;
         this.stiffness = stiffness;
         this.mass = mass;
@@ -33,15 +33,15 @@ class Spring {
 const ICONS = {
     default: {
         path: '/usr/share/icons/MacTahoe-dark/cursors_scalable/default/default.svg',
-        hotspot: [5, 4],
+        pivot: [4 / 24, 4 / 24],
     },
     pointer: {
         path: '/usr/share/icons/MacTahoe-dark/cursors_scalable/pointer/pointer.svg',
-        hotspot: [13, 6.5],
+        pivot: [16.5 / 24, 4 / 24],
     },
     text: {
         path: '/usr/share/icons/MacTahoe-dark/cursors_scalable/text/text.svg',
-        hotspot: [16, 16],
+        pivot: [0.5, 0.5],
     },
 };
 
@@ -105,6 +105,7 @@ export default class extends Mod {
         if (GLib.file_test(def.path, GLib.FileTest.EXISTS)) {
             this._cursorActor.gicon = Gio.icon_new_for_string(def.path);
         }
+        this._cursorActor.set_pivot_point(def.pivot[0], def.pivot[1]);
     }
 
     _detectCursorShape(ptrX, ptrY) {
@@ -140,16 +141,10 @@ export default class extends Mod {
         const x = this._cursorX.update(dt);
         const y = this._cursorY.update(dt);
 
+        this._cont.set_position(x, y);
+
         const shape = this._detectCursorShape(ptrX, ptrY);
         this._updateShape(shape);
-
-        const currentSize = this._cursorActor.icon_size || 24;
-        const scale = currentSize / 32.0;
-        const def = ICONS[this._currentShape] || ICONS.default;
-        const hsX = def.hotspot[0] * scale;
-        const hsY = def.hotspot[1] * scale;
-
-        this._cont.set_position(Math.round(x - hsX), Math.round(y - hsY));
     }
 
     disable() {
