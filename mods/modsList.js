@@ -3,6 +3,7 @@ import * as modHideSearchInput from './modHideSearchInput.js'
 import * as modRestoreThumbnailsBackground from './modRestoreThumbnailsBackground.js'
 import * as modAlwaysShowThumbnails from './modAlwaysShowThumbnails.js'
 import * as modFirefoxPipInOverview from './modFirefoxPipInOverview.js'
+import * as modSmoothCursor from './modSmoothCursor.js'
 
 // This func can not be used from prefs.js due to mods being actually loaded when they're imported
 export function get() {
@@ -12,5 +13,6 @@ export function get() {
         'restore-thumbnails-background': modRestoreThumbnailsBackground.default,
         'always-show-thumbnails': modAlwaysShowThumbnails.default,
         'overview-firefox-pip': modFirefoxPipInOverview.default,
+        'smooth-cursor': modSmoothCursor.default,
     }
 }
