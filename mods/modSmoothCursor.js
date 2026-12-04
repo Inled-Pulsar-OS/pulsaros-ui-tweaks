@@ -1,6 +1,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import Gio from 'gi://Gio';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -48,14 +49,16 @@ const ICONS = {
 export default class extends Mod {
     enable() {
         this._interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-        this._originalCursorTheme = this._interfaceSettings.get_string('cursor-theme');
-        if (this._originalCursorTheme !== 'adwaita-invisible') {
-            this._savedCursorTheme = this._originalCursorTheme;
-        } else {
-            this._savedCursorTheme = 'MacTahoe-dark';
+        this._cursorInhibited = false;
+        try {
+            this._cursorTracker = global.backend?.get_cursor_tracker?.() ?? Meta.CursorTracker.get_for_display(global.display);
+            if (this._cursorTracker?.inhibit_cursor_visibility) {
+                this._cursorTracker.inhibit_cursor_visibility();
+                this._cursorInhibited = true;
+            }
+        } catch (e) {
+            console.error('[SmoothCursor] Could not inhibit system cursor:', e);
         }
-
-        this._interfaceSettings.set_string('cursor-theme', 'adwaita-invisible');
 
         this._cont = new Clutter.Actor({reactive: false});
 
@@ -164,10 +167,12 @@ export default class extends Mod {
         }
 
         try {
-            const orig = this._savedCursorTheme || 'MacTahoe-dark';
-            this._interfaceSettings?.set_string('cursor-theme', orig);
+            if (this._cursorInhibited && this._cursorTracker?.uninhibit_cursor_visibility) {
+                this._cursorTracker.uninhibit_cursor_visibility();
+                this._cursorInhibited = false;
+            }
         } catch (e) {
-            console.error('[SmoothCursor] Could not restore cursor theme:', e);
+            console.error('[SmoothCursor] Could not restore system cursor:', e);
         }
 
         if (this._cont) {
