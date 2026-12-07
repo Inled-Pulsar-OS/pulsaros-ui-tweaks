@@ -436,9 +436,14 @@
       <description>By default, firefox's PiP window (for instance, extracted media player) is not displayed in overview. Fix it.</description>
     </key>
     <key name="smooth-cursor" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Smooth cursor motion</summary>
       <description>Apple-like fluid cursor glide physics with authentic MacTahoe scalable cursor assets.</description>
+    </key>
+    <key name="icon-style" type="s">
+      <default>'default'</default>
+      <summary>Icon and widget style</summary>
+      <description>Optional app icon style: default, dark, clear, or tinted with the active accent color.</description>
     </key>
   </schema>
 </schemalist>
